@@ -55,6 +55,8 @@ builder.Services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>
 
 builder.Services.AddScoped<ILoanService, LoanService>();
 
+builder.Services.AddScoped<IFineService, FineService>();
+
 
 
 
@@ -97,10 +99,15 @@ builder.Services.AddScoped<ITokenTool, SymmetricTokenTool>();
 builder.Services.AddSingleton<IFineCalculatorFactory, FineCalculatorFactory>();
 
 
+builder.Services.AddScoped<IReservationService, ReservationService>();
+
+
 // yläpuolella automapper
 builder.Services.AddAuthorization(option =>
 {
     option.AddPolicy("RequireAdminRole", policy => policy.RequireRole("admin"));
+
+    option.AddPolicy("RequireStaffRole", policy => policy.RequireRole("admin", "staff"));
 });
 
 

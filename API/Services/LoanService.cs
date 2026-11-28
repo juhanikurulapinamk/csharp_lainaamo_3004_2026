@@ -54,6 +54,28 @@ namespace API.Services
                 throw new BusinessRuleException("user has unpaid fines");
             }
 
+
+            // tämä on uusi: jos lainaajalla oli varaus tälle nimikkeelle, varaus on nyt täyttynyt
+            var reservation = await _repository.Reservations
+                .FirstOrDefaultAsync(r => r.ItemId == copy.ItemId && r.AppUserId == userId);
+
+            if (reservation != null)
+            {
+                // Jonossa perässä olevat siirtyvät yhden sijan eteenpäin
+                var laterInQueue = await _repository.Reservations
+                    .Where(r => r.ItemId == copy.ItemId && r.QueuePosition > reservation.QueuePosition)
+                    .ToListAsync();
+
+                foreach (var r in laterInQueue)
+                {
+                    r.QueuePosition--;
+                }
+
+                _repository.Reservations.Remove(reservation);
+            }
+
+
+
             var now = DateTime.UtcNow;
 
             var loan = new Loan

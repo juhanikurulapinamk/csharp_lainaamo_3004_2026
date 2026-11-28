@@ -163,6 +163,33 @@ namespace API.Data.Migrations
                     b.ToTable("Loans");
                 });
 
+            modelBuilder.Entity("API.Models.Reservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QueuePosition")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("Reservations");
+                });
+
             modelBuilder.Entity("API.Models.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -246,6 +273,25 @@ namespace API.Data.Migrations
                     b.Navigation("Borrower");
 
                     b.Navigation("ItemCopy");
+                });
+
+            modelBuilder.Entity("API.Models.Reservation", b =>
+                {
+                    b.HasOne("API.Models.AppUser", "Borrower")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Borrower");
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("ItemTag", b =>
