@@ -120,6 +120,9 @@ builder.Services.AddScoped<CurrentUserMiddleware>();
 builder.Services.AddScoped<RequestTimingMiddleware>();
 
 
+builder.Services.AddSingleton<INotifier, ConsoleNotifier>();
+
+
 // yläpuolella automapper
 builder.Services.AddAuthorization(option =>
 {

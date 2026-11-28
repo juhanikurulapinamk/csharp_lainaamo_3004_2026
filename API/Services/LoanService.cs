@@ -7,7 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Services
 {
-    public class LoanService(DataContext _repository, IFineCalculatorFactory _fineCalculatorFactory, IBorrowerStatus _borrowerStatus, ILogWriter _logWriter) : ILoanService
+    public class LoanService(
+        DataContext _repository, 
+        IFineCalculatorFactory _fineCalculatorFactory, 
+        IBorrowerStatus _borrowerStatus, 
+        ILogWriter _logWriter,
+        INotifier _notifier
+        ) : ILoanService
     {
         // Säännöt vakioina, ei koodiin hajautettuina "taikanumeroina"
         private const int MaxConcurrentLoans = 2;
@@ -113,6 +119,7 @@ namespace API.Services
         public async Task<Loan> Return(int loanId, int userId, string role)
         {
             var loan = await _repository.Loans
+                .Include(l => l.ItemCopy)
                 .Include(l => l.Borrower)
                 .FirstOrDefaultAsync(l => l.Id == loanId);
 
@@ -157,6 +164,20 @@ namespace API.Services
             // Yksi SaveChangesAsync tallentaa palautuksen ja maksun samassa transaktiossa
             await _repository.SaveChangesAsync();
             await _logWriter.Write(userId, $"returned loan {loanId}");
+
+            // tämä on uusi: ilmoitetaan jonon ensimmäiselle, että nimike vapautui
+            var itemId = loan.ItemCopy!.ItemId;
+
+            var firstInQueue = await _repository.Reservations
+                .Where(r => r.ItemId == itemId)
+                .OrderBy(r => r.QueuePosition)
+                .FirstOrDefaultAsync();
+
+            if (firstInQueue != null)
+            {
+                await _notifier.Notify(firstInQueue.AppUserId, $"item {itemId} is now available for you");
+                
+            }
 
             return loan;
         }
