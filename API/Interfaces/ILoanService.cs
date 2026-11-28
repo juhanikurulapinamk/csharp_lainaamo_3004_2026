@@ -11,5 +11,7 @@ namespace API.Interfaces
         
         // ILoanService.cs, tämä on uusi
         Task<Loan> Return(int loanId, int userId, string role);
+
+        Task<Loan> BorrowExtended(int itemCopyId, int userId);
     }
 }

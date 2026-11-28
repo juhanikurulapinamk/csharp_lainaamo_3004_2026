@@ -84,6 +84,28 @@ namespace API.Controllers
             }
         }
 
+        // POST api/loans/extended
+        [HttpPost("extended")]
+        // Luokan [Authorize] vaatii kirjautumisen, tämä lisäksi luotetun lainaajan tilan
+        [Authorize(Policy = "TrustedBorrower")]
+        public async Task<ActionResult<LoanDto>> BorrowExtended(BorrowReq req)
+        {
+            try
+            {
+                var loan = await _loanService.BorrowExtended(req.ItemCopyId, GetUserId());
+
+                return Ok(_mapper.Map<LoanDto>(loan));
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "item copy not found", detail = e.Message });
+            }
+            catch (BusinessRuleException e)
+            {
+                return Conflict(new { title = "cannot borrow", detail = e.Message });
+            }
+        }
+
         private int GetUserId()
         {
             return int.Parse(User.FindFirst("sub")!.Value);

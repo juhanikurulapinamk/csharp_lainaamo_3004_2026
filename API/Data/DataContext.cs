@@ -32,4 +32,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
     
     // DataContext.cs
     public DbSet<Reservation> Reservations { get; set; }
+
+    
+// DataContext.cs
+    public DbSet<LogEntry> LogEntries { get; set; }
 }

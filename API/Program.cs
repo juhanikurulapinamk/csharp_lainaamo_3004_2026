@@ -6,6 +6,7 @@ using APi.Services;
 using API.Data;
 using API.Interfaces;
 using API.Models;
+using API.Policies.Requirements;
 using API.Services;
 using API.Tools;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -58,6 +59,9 @@ builder.Services.AddScoped<ILoanService, LoanService>();
 builder.Services.AddScoped<IFineService, FineService>();
 
 
+builder.Services.AddScoped<ILogWriter, LogWriter>();
+
+
 
 
 // yläpuolella: var builder = WebApplication.CreateBuilder(args);
@@ -102,12 +106,18 @@ builder.Services.AddSingleton<IFineCalculatorFactory, FineCalculatorFactory>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 
 
+builder.Services.AddScoped<IBorrowerStatus, BorrowerStatus>();
+
+
 // yläpuolella automapper
 builder.Services.AddAuthorization(option =>
 {
     option.AddPolicy("RequireAdminRole", policy => policy.RequireRole("admin"));
 
     option.AddPolicy("RequireStaffRole", policy => policy.RequireRole("admin", "staff"));
+
+    option.AddPolicy("TrustedBorrower", policy =>
+        policy.Requirements.Add(new TrustedBorrowerRequirement()));
 });
 
 

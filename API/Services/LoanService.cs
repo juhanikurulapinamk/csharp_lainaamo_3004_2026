@@ -7,13 +7,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Services
 {
-    public class LoanService(DataContext _repository, IFineCalculatorFactory _fineCalculatorFactory) : ILoanService
+    public class LoanService(DataContext _repository, IFineCalculatorFactory _fineCalculatorFactory, IBorrowerStatus _borrowerStatus, ILogWriter _logWriter) : ILoanService
     {
         // Säännöt vakioina, ei koodiin hajautettuina "taikanumeroina"
         private const int MaxConcurrentLoans = 2;
+        private const int TrustedMaxConcurrentLoans = 5;
         private const int LoanDays = 14;
+         private const int ExtendedLoanDays = 28;
 
-        public async Task<Loan> Borrow(int itemCopyId, int userId)
+         public Task<Loan> Borrow(int itemCopyId, int userId) => CreateLoan(itemCopyId, userId, LoanDays);
+
+        public Task<Loan> BorrowExtended(int itemCopyId, int userId) => CreateLoan(itemCopyId, userId, ExtendedLoanDays);
+
+        private async Task<Loan> CreateLoan(int itemCopyId, int userId, int loanDays)
         {
             // Sääntö 4: onko kappaletta olemassa?
             var copy = await _repository.ItemCopies
@@ -25,7 +31,6 @@ namespace API.Services
             }
 
             // Sääntö 1: onko kappale jo lainassa?
-            // ReturnedAt == null tarkoittaa voimassa olevaa lainaa
             var alreadyOnLoan = await _repository.Loans
                 .AnyAsync(l => l.ItemCopyId == itemCopyId && l.ReturnedAt == null);
 
@@ -35,17 +40,20 @@ namespace API.Services
             }
 
             // Sääntö 2: onko käyttäjällä liikaa lainoja?
+            // MUUTTUNUT: raja riippuu siitä, onko käyttäjä luotettu
+            var maxLoans = await _borrowerStatus.IsTrusted(userId)
+                ? TrustedMaxConcurrentLoans
+                : MaxConcurrentLoans;
+
             var activeLoanCount = await _repository.Loans
                 .CountAsync(l => l.AppUserId == userId && l.ReturnedAt == null);
 
-            if (activeLoanCount >= MaxConcurrentLoans)
+            if (activeLoanCount >= maxLoans)
             {
-                throw new BusinessRuleException(
-                    $"user already has the maximum of {MaxConcurrentLoans} loans");
+                throw new BusinessRuleException($"user already has the maximum of {maxLoans} loans");
             }
 
             // Sääntö 3: onko maksamattomia maksuja?
-            // Maksun lainaaja haetaan lainan kautta
             var hasUnpaidFines = await _repository.Fines
                 .AnyAsync(f => f.Loan!.AppUserId == userId && f.PaidAt == null);
 
@@ -54,14 +62,23 @@ namespace API.Services
                 throw new BusinessRuleException("user has unpaid fines");
             }
 
+            var now = DateTime.UtcNow;
 
-            // tämä on uusi: jos lainaajalla oli varaus tälle nimikkeelle, varaus on nyt täyttynyt
+            var loan = new Loan
+            {
+                ItemCopyId = itemCopyId,
+                AppUserId = userId,
+                BorrowedAt = now,
+                // MUUTTUNUT: laina-aika tulee parametrina
+                DueAt = now.AddDays(loanDays)
+            };
+
+            // Jos lainaajalla oli varaus tälle nimikkeelle, varaus on nyt täyttynyt
             var reservation = await _repository.Reservations
                 .FirstOrDefaultAsync(r => r.ItemId == copy.ItemId && r.AppUserId == userId);
 
             if (reservation != null)
             {
-                // Jonossa perässä olevat siirtyvät yhden sijan eteenpäin
                 var laterInQueue = await _repository.Reservations
                     .Where(r => r.ItemId == copy.ItemId && r.QueuePosition > reservation.QueuePosition)
                     .ToListAsync();
@@ -74,20 +91,10 @@ namespace API.Services
                 _repository.Reservations.Remove(reservation);
             }
 
-
-
-            var now = DateTime.UtcNow;
-
-            var loan = new Loan
-            {
-                ItemCopyId = itemCopyId,
-                AppUserId = userId,
-                BorrowedAt = now,
-                DueAt = now.AddDays(LoanDays)
-            };
-
             await _repository.Loans.AddAsync(loan);
             await _repository.SaveChangesAsync();
+
+            await _logWriter.Write(userId, $"borrowed item copy {itemCopyId}");
 
             return loan;
         }
@@ -149,9 +156,11 @@ namespace API.Services
 
             // Yksi SaveChangesAsync tallentaa palautuksen ja maksun samassa transaktiossa
             await _repository.SaveChangesAsync();
-            //await _logWriter.Write(userId, $"returned loan {loanId}");
+            await _logWriter.Write(userId, $"returned loan {loanId}");
 
             return loan;
         }
+
+        
     }
 }
