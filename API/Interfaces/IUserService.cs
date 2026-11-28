@@ -15,5 +15,9 @@ namespace API.Interfaces
 
         
         Task<AppUser> SetRole(int userId, string role);
+
+        
+        // IUserService.cs
+        Task<AppUser> GetById(int id);
     }
 }

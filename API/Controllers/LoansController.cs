@@ -21,9 +21,12 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<LoanDto>> Borrow(BorrowReq req)
         {
+
+            var currentUser = HttpContext.Items["currentUser"] as AppUser;
+
             try
             {
-                var loan = await _loanService.Borrow(req.ItemCopyId, GetUserId());
+                var loan = await _loanService.Borrow(req.ItemCopyId, currentUser!.Id);
 
                 return Ok(_mapper.Map<LoanDto>(loan));
             }
@@ -40,9 +43,12 @@ namespace API.Controllers
 
         // GET api/loans/mine
         [HttpGet("mine")]
+      
         public async Task<ActionResult<IEnumerable<LoanDto>>> GetMyLoans()
         {
-            var loans = await _loanService.GetMyLoans(GetUserId());
+           var currentUser = HttpContext.Items["currentUser"] as AppUser;
+
+            var loans = await _loanService.GetMyLoans(currentUser!.Id);
 
             return Ok(_mapper.Map<IEnumerable<LoanDto>>(loans));
         }
@@ -56,6 +62,8 @@ namespace API.Controllers
         [HttpPost("{id}/return")]
         public async Task<ActionResult<LoanDto>> Return(int id)
         {
+
+            var currentUser = HttpContext.Items["currentUser"] as AppUser;
             // Token luotiin ClaimTypes.Role-claimilla. Koska MapInboundClaims = false,
             // rooli löytyy samalla nimellä.
             var role = User.FindFirst(ClaimTypes.Role)!.Value;
@@ -64,7 +72,7 @@ namespace API.Controllers
             {
                 // Controller ei päätä, saako käyttäjä palauttaa lainan.
                 // Se välittää palauttajan id:n ja roolin servicelle, joka tekee päätöksen.
-                var loan = await _loanService.Return(id, GetUserId(), role);
+                var loan = await _loanService.Return(id, currentUser!.Id, role);
 
                 return Ok(_mapper.Map<LoanDto>(loan));
             }
@@ -90,9 +98,11 @@ namespace API.Controllers
         [Authorize(Policy = "TrustedBorrower")]
         public async Task<ActionResult<LoanDto>> BorrowExtended(BorrowReq req)
         {
+
+            var currentUser = HttpContext.Items["currentUser"] as AppUser;
             try
             {
-                var loan = await _loanService.BorrowExtended(req.ItemCopyId, GetUserId());
+                var loan = await _loanService.BorrowExtended(req.ItemCopyId, currentUser!.Id);
 
                 return Ok(_mapper.Map<LoanDto>(loan));
             }
@@ -106,9 +116,6 @@ namespace API.Controllers
             }
         }
 
-        private int GetUserId()
-        {
-            return int.Parse(User.FindFirst("sub")!.Value);
-        }
+        
     }
 }

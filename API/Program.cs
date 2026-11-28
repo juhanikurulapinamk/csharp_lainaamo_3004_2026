@@ -5,6 +5,7 @@ using System.Text;
 using APi.Services;
 using API.Data;
 using API.Interfaces;
+using API.Middlewares;
 using API.Models;
 using API.Policies.Requirements;
 using API.Services;
@@ -64,6 +65,8 @@ builder.Services.AddScoped<ILogWriter, LogWriter>();
 
 
 
+
+
 // yläpuolella: var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -109,6 +112,14 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IBorrowerStatus, BorrowerStatus>();
 
 
+// lisää tiedoston alkuun: using API.Middlewares;
+
+builder.Services.AddScoped<CurrentUserMiddleware>();
+
+
+builder.Services.AddScoped<RequestTimingMiddleware>();
+
+
 // yläpuolella automapper
 builder.Services.AddAuthorization(option =>
 {
@@ -127,6 +138,8 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 
 var app = builder.Build();
 
+app.UseMiddleware<RequestTimingMiddleware>();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -140,6 +153,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseMiddleware<CurrentUserMiddleware>(); 
 
 app.MapControllers();
 

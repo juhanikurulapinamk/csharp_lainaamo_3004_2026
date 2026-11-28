@@ -137,5 +137,19 @@ namespace API.Services
 
             return user;
         }
+
+        
+        // UserService.cs
+        public async Task<AppUser> GetById(int id)
+        {
+            var user = await _repository.Users.FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+            {
+                throw new NotFoundException($"user {id} not found");
+            }
+
+            return user;
+        }
     }
 }
