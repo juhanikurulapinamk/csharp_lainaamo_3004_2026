@@ -36,4 +36,29 @@ public class DataContext(DbContextOptions options) : DbContext(options)
     
 // DataContext.cs
     public DbSet<LogEntry> LogEntries { get; set; }
+
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Ignore jättää modelin pois tietokannasta (ja migraatioista).
+        // Pelkkä DbSetin poistaminen ei riitä, koska EF löytää modelin myös
+        // muiden modelien navigaatiopropertyjen kautta.
+        //
+        // Esimerkki: poista kommentti alta, niin LogEntries-taulu ei tule
+        // seuraavaan migraatioon (dotnet ef migrations add ...)
+        
+        //modelBuilder.Ignore<Item>();
+        //modelBuilder.Ignore<ItemCopy>();
+        //modelBuilder.Ignore<AppUser>();
+        //modelBuilder.Ignore<Tag>();
+        //modelBuilder.Ignore<Loan>();
+        //modelBuilder.Ignore<Fine>();
+        //modelBuilder.Ignore<Reservation>();
+        //modelBuilder.Ignore<LogEntry>();
+        
+    
+    }
+
 }
