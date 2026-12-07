@@ -28,7 +28,27 @@ namespace APITests.Controllers
             _mapper = services.BuildServiceProvider().GetRequiredService<IMapper>();
         }
 
+        [Fact]
+        public async Task Borrow_OnNotFound_Returns404()
+        {
+            var controller = new LoansController(new FakeLoanService(null, new NotFoundException()), _mapper);
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            };
+            controller.HttpContext.Items["currentUser"] = new AppUser
+            {
+                Id = 1, UserName = "matti", Role = "user", HashedPassword = "x"
+            };
 
+            var result = await controller.Borrow(new BorrowReq { ItemCopyId = 1 });
+
+            // Assert
+            var notfound = Assert.IsType<NotFoundObjectResult>(result.Result);
+            Assert.Equal(404, notfound.StatusCode);
+        }
+
+        
         
 
         [Fact]
