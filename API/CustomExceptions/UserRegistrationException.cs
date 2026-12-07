@@ -1,7 +1,7 @@
 
 namespace API.CustomExceptions
 {
-    
+
     // kun perimme Exception--luokan, voimme heittää tämän custom poikkeuksen servicesta controllerille tarvittaessa
     public class UserRegistrationException : Exception
     {

@@ -42,7 +42,10 @@ namespace APITests.Services
             context.ItemCopies.Add(new ItemCopy { Id = 2, InventoryCode = "CAM-002", ItemId = 1 });
             context.Users.Add(new AppUser
             {
-                Id = 1, UserName = "matti", Role = "user", HashedPassword = "x"
+                Id = 1,
+                UserName = "matti",
+                Role = "user",
+                HashedPassword = "x"
             });
 
             await context.SaveChangesAsync();
@@ -111,8 +114,11 @@ namespace APITests.Services
             {
                 context.Loans.Add(new Loan
                 {
-                    ItemCopyId = 1, AppUserId = 1,
-                    BorrowedAt = past, DueAt = past.AddDays(14), ReturnedAt = past.AddDays(7)
+                    ItemCopyId = 1,
+                    AppUserId = 1,
+                    BorrowedAt = past,
+                    DueAt = past.AddDays(14),
+                    ReturnedAt = past.AddDays(7)
                 });
             }
             context.ItemCopies.Add(new ItemCopy { Id = 3, InventoryCode = "CAM-003", ItemId = 1 });
@@ -146,11 +152,17 @@ namespace APITests.Services
             var context = await SeedAsync(nameof(Borrow_UserHasReservation_RemovesItAndMovesQueue));
             context.Reservations.Add(new Reservation
             {
-                ItemId = 1, AppUserId = 1, CreatedAt = DateTime.UtcNow, QueuePosition = 1
+                ItemId = 1,
+                AppUserId = 1,
+                CreatedAt = DateTime.UtcNow,
+                QueuePosition = 1
             });
             context.Reservations.Add(new Reservation
             {
-                ItemId = 1, AppUserId = 2, CreatedAt = DateTime.UtcNow, QueuePosition = 2
+                ItemId = 1,
+                AppUserId = 2,
+                CreatedAt = DateTime.UtcNow,
+                QueuePosition = 2
             });
             await context.SaveChangesAsync();
 
@@ -178,11 +190,17 @@ namespace APITests.Services
             // Kaksi käyttäjää jonottaa nimikettä 1
             context.Reservations.Add(new Reservation
             {
-                ItemId = 1, AppUserId = 2, CreatedAt = DateTime.UtcNow, QueuePosition = 1
+                ItemId = 1,
+                AppUserId = 2,
+                CreatedAt = DateTime.UtcNow,
+                QueuePosition = 1
             });
             context.Reservations.Add(new Reservation
             {
-                ItemId = 1, AppUserId = 3, CreatedAt = DateTime.UtcNow, QueuePosition = 2
+                ItemId = 1,
+                AppUserId = 3,
+                CreatedAt = DateTime.UtcNow,
+                QueuePosition = 2
             });
             await context.SaveChangesAsync();
 

@@ -38,7 +38,10 @@ namespace APITests.Controllers
             };
             controller.HttpContext.Items["currentUser"] = new AppUser
             {
-                Id = 1, UserName = "matti", Role = "user", HashedPassword = "x"
+                Id = 1,
+                UserName = "matti",
+                Role = "user",
+                HashedPassword = "x"
             };
 
             var result = await controller.Borrow(new BorrowReq { ItemCopyId = 1 });
@@ -48,8 +51,8 @@ namespace APITests.Controllers
             Assert.Equal(404, notfound.StatusCode);
         }
 
-        
-        
+
+
 
         [Fact]
         public async Task Borrow_OnSuccess_Returns200()
@@ -65,7 +68,10 @@ namespace APITests.Controllers
             };
             controller.HttpContext.Items["currentUser"] = new AppUser
             {
-                Id = 1, UserName = "matti", Role = "user", HashedPassword = "x"
+                Id = 1,
+                UserName = "matti",
+                Role = "user",
+                HashedPassword = "x"
             };
 
             // Act

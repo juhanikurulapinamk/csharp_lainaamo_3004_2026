@@ -35,7 +35,7 @@ public class ItemService(DataContext _repository) : IItemService
         return copy;
     }
 
-    
+
     public async Task<Item> Create(CreateItemReq requestData)
     {
         var categoryExists = await _repository.Categories
@@ -83,7 +83,7 @@ public class ItemService(DataContext _repository) : IItemService
 
     public async Task<IEnumerable<Item>> GetAll()
     {
-        
+
         return await _repository
         .Items
         .Include(i => i.Category)

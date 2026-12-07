@@ -28,7 +28,7 @@ namespace API.Services
             // muuten sen rivin tiedot, joka niillä löytyy
 
             // FirstAsync puolestaan heittää poikkeuksen, jos hakuehdolla ei löydy osumia tietokannasta
-            
+
 
             // EF Core luo tästä sql-kyselyn SELECT * FROM Users WHERE LOWER(UserName) = ? LIMIT 1;
             // jossa kysymysmerkin paikalle tulee username-muuttujan arvo
@@ -78,7 +78,7 @@ namespace API.Services
             return user;
         }
 
-        
+
         // lisää UserService.cs:n alkuun:
         // using System.IdentityModel.Tokens.Jwt;
         // using System.Security.Claims;
@@ -86,7 +86,7 @@ namespace API.Services
         // using Microsoft.IdentityModel.Tokens;
 
 
-        
+
         public async Task<IEnumerable<AppUser>> GetAll()
         {
             // tämä tekee sql-kyselyn SELECT * FROM Users;
@@ -94,7 +94,7 @@ namespace API.Services
             return users;
         }
 
-        
+
         public async Task<string> Login(string username, string password)
         {
 
@@ -117,12 +117,12 @@ namespace API.Services
             // tokenin luonti on tämän takana
             var token = _tokenTool.CreateToken(user);
             return token;
-            
-                
+
+
 
         }
 
-        
+
         public async Task<AppUser> SetRole(int userId, string role)
         {
             var user = await _repository.Users.FirstOrDefaultAsync(u => u.Id == userId);
@@ -138,7 +138,7 @@ namespace API.Services
             return user;
         }
 
-        
+
         // UserService.cs
         public async Task<AppUser> GetById(int id)
         {

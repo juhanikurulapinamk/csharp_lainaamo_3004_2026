@@ -73,7 +73,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 {
     // varmistetaan, että TokenKey löytyy
     var tokenKey = builder.Configuration["TokenKey"] ?? throw new Exception("token key not found");
-    
+
     // konfataan tässä, mitä tarkistetaan
     o.TokenValidationParameters = new TokenValidationParameters
     {
@@ -84,11 +84,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         // pitää kertoa, mitä avainta allekirjoituksessa käytetään
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey)),
         // issuerin tarkistus on pois päältä
-        
+
         ValidateIssuer = false,
         // myös audiencen tarkistus on pois päältä
         ValidateAudience = false
-       
+
     };
 
     // Oletuksena JwtBearer muuttaa tokenin lyhyet claim-nimet (esim. "sub", "email", "role")
@@ -96,7 +96,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     // "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier".
     // Kun MapInboundClaims = false, claimit säilyvät täsmälleen sellaisina kuin ne ovat tokenissa,
     // joten esim. User.FindFirst("sub") löytää arvon suoraan ilman muunnettua nimeä.
-     o.MapInboundClaims = false;
+    o.MapInboundClaims = false;
 
 });
 
@@ -150,15 +150,15 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
-    
-    
+
+
 }
 
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.UseMiddleware<CurrentUserMiddleware>(); 
+app.UseMiddleware<CurrentUserMiddleware>();
 
 app.MapControllers();
 

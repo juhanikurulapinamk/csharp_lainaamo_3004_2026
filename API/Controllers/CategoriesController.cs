@@ -18,7 +18,7 @@ namespace API.Controllers
             var categories = await _categoryService.GetAll();
 
             // Muunnetaan modelit DTO:iksi
-           var dtos = _mapper.Map<IEnumerable<CategoryDto>>(categories);
+            var dtos = _mapper.Map<IEnumerable<CategoryDto>>(categories);
 
             return Ok(dtos);
         }
@@ -43,7 +43,8 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<CategoryDto>> Create(CreateCategoryReq req)
         {
-            try {
+            try
+            {
                 var category = await _categoryService.Create(req);
 
                 // CreatedAtAction palauttaa 201 ja Location-headerin,
@@ -52,8 +53,10 @@ namespace API.Controllers
                     nameof(GetById),
                     new { id = category.Id },
                     new CategoryDto { Id = category.Id, Name = category.Name });
-            } catch(BusinessRuleException e) {
-                return Conflict(new {title = "name must be unique", detail = e.Message});
+            }
+            catch (BusinessRuleException e)
+            {
+                return Conflict(new { title = "name must be unique", detail = e.Message });
             }
         }
 
@@ -73,7 +76,7 @@ namespace API.Controllers
             }
             catch (BusinessRuleException e)
             {
-                return Conflict(new {title = "name must be unique", detail = e.Message});
+                return Conflict(new { title = "name must be unique", detail = e.Message });
             }
         }
 
@@ -98,7 +101,7 @@ namespace API.Controllers
                 // resurssin nykytilan kanssa
                 return Conflict(new { title = "cannot delete category", detail = e.Message });
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 return Problem(detail: e.Message, statusCode: StatusCodes.Status500InternalServerError);
             }

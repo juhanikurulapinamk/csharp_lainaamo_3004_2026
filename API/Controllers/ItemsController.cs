@@ -13,17 +13,17 @@ namespace API.Controllers;
 public class ItemsController(IItemService _itemService, IMapper _mapper) : ControllerBase
 {
     [HttpGet]
-   
+
     public async Task<ActionResult<IEnumerable<ItemDto>>> GetAll()
     {
         var items = await _itemService.GetAll();
-        
+
         var dtos = _mapper.Map<IEnumerable<ItemDto>>(items);
 
         return Ok(dtos);
     }
 
-    
+
     // POST api/items/5/copies
     [HttpPost("{id}/copies")]
     [Authorize(Policy = "RequireAdminRole")]
@@ -78,7 +78,7 @@ public class ItemsController(IItemService _itemService, IMapper _mapper) : Contr
         }
     }
 
-    
 
-    
+
+
 }

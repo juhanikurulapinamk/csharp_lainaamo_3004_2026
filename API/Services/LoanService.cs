@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 namespace API.Services
 {
     public class LoanService(
-        DataContext _repository, 
-        IFineCalculatorFactory _fineCalculatorFactory, 
-        IBorrowerStatus _borrowerStatus, 
+        DataContext _repository,
+        IFineCalculatorFactory _fineCalculatorFactory,
+        IBorrowerStatus _borrowerStatus,
         ILogWriter _logWriter,
         INotifier _notifier
         ) : ILoanService
@@ -19,9 +19,9 @@ namespace API.Services
         private const int MaxConcurrentLoans = 2;
         private const int TrustedMaxConcurrentLoans = 5;
         private const int LoanDays = 14;
-         private const int ExtendedLoanDays = 28;
+        private const int ExtendedLoanDays = 28;
 
-         public Task<Loan> Borrow(int itemCopyId, int userId) => CreateLoan(itemCopyId, userId, LoanDays);
+        public Task<Loan> Borrow(int itemCopyId, int userId) => CreateLoan(itemCopyId, userId, LoanDays);
 
         public Task<Loan> BorrowExtended(int itemCopyId, int userId) => CreateLoan(itemCopyId, userId, ExtendedLoanDays);
 
@@ -176,12 +176,12 @@ namespace API.Services
             if (firstInQueue != null)
             {
                 await _notifier.Notify(firstInQueue.AppUserId, $"item {itemId} is now available for you");
-                
+
             }
 
             return loan;
         }
 
-        
+
     }
 }

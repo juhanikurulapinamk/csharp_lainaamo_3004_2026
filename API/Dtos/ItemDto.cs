@@ -9,11 +9,11 @@ namespace API.Dtos
 
         // Kategorian nimi, ei koko kategoriaoliota
         public required string CategoryName { get; set; }
-        public required CategoryDto Category {get; set; }
+        public required CategoryDto Category { get; set; }
 
         public int CopyCount { get; set; }
 
-        
+
         // ItemDto.cs
         public List<TagDto> Tags { get; set; } = [];
     }

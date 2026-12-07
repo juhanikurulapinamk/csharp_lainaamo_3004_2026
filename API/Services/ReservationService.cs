@@ -73,7 +73,7 @@ namespace API.Services
             return reservation;
         }
 
-        
+
         // userId ja role ovat perujan (sisäänkirjautuneen käyttäjän) tiedot
         public async Task Cancel(int reservationId, int userId, string role)
         {

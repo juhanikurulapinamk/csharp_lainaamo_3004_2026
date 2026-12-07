@@ -15,7 +15,7 @@ namespace API.Controllers
     public class UsersController(IUserService _userService, IMapper _mapper) : ControllerBase
     {
 
-        
+
         // kun attribuutille ei anneta parametria, niin käytetään controllerin roottia. esim: http://localhost:5108/api/users
         [HttpGet]
         [Authorize(Policy = "RequireAdminRole")]
@@ -23,16 +23,16 @@ namespace API.Controllers
         {
             var users = await _userService.GetAll();
             var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-            
-            
-            
+
+
+
 
             return Ok(userDtos);
 
         }
 
 
-        
+
         // UsersController.cs, Register-actionin alle
 
         [HttpPost("login")]
@@ -53,7 +53,7 @@ namespace API.Controllers
         }
 
         [HttpPost("register")]
-        
+
         public async Task<ActionResult<RegisterRes>> Register(RegisterReq requestData)
         {
 
@@ -87,8 +87,8 @@ namespace API.Controllers
             }
         }
 
-        
-// PUT api/users/5/role
+
+        // PUT api/users/5/role
         [HttpPut("{id}/role")]
         [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult<UserDto>> SetRole(int id, SetRoleReq req)

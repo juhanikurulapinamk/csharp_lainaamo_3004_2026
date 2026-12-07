@@ -1,0 +1,149 @@
+
+
+# Workflow-tiedoston nimi, joka näkyy GitHubin Actions-välilehdellä
+name: CI
+
+# Määritellään, milloin tämä workflow käynnistyy
+on:
+  # Ajetaan, kun mainiin pushataan (esim. kun PR mergetään)
+  push:
+    # Rajataan push-tapahtumat koskemaan vain main-haaraa
+    branches: [main]
+  # Ajetaan, kun pull request avataan tai siihen pushataan uusia committeja
+  pull_request:
+    # Vain pull requestit, joiden kohteena on main
+    branches: [main]
+
+# Yhteiset ympäristömuuttujat kaikille jobeille
+env:
+  # Ei tulosteta .NETin tervetuloviestejä eikä lähetetä telemetriaa
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Solution-tiedosto, joka sisältää API- ja APITests-projektit
+  SOLUTION: csharp_lainaamo_3004_2026.slnx
+
+# Jobit ovat workflow'n itsenäisiä osia, jotka ajetaan omilla virtuaalikoneillaan
+jobs:
+  # Lint-job: koodin muotoilun ja tyylin tarkistus (lint)
+  lint:
+    # Jobin nimi, joka näkyy GitHubissa (ja branch protection -asetuksissa)
+    name: Lint
+    # Job ajetaan GitHubin tarjoamalla Ubuntu-koneella
+    runs-on: ubuntu-latest
+    # Stepit ajetaan järjestyksessä ylhäältä alas; name näkyy lokissa stepin otsikkona
+    steps:
+      # Haetaan repositorion koodi virtuaalikoneelle
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Asennetaan .NET SDK virtuaalikoneelle
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        # Annetaan asetukset setup-dotnet-actionille
+        with:
+          # Käytettävä .NET-versio (sama kuin projektien TargetFramework net10.0)
+          dotnet-version: "10.0.x"
+
+      # dotnet format on .NET SDK:n mukana tuleva linteri (vastaa Pythonin ruffia).
+      # --verify-no-changes ei muuta tiedostoja vaan kaataa jobin, jos jokin tiedosto
+      # pitäisi muotoilla. Korjaus omalla koneella: dotnet format csharp_lainaamo_3004_2026.slnx
+      - name: Run dotnet format
+        run: dotnet format ${{ env.SOLUTION }} --verify-no-changes
+
+  # Test-job: yksikkötestit sekä integraatiotestit oikeaa Postgres-tietokantaa vasten
+  test:
+    # Jobin nimi, joka näkyy GitHubissa (ja branch protection -asetuksissa)
+    name: Tests
+    # Testit ajetaan GitHubin tarjoamalla Ubuntu-koneella
+    runs-on: ubuntu-latest
+    # Testit ajetaan vasta, kun lint-job on mennyt läpi
+    needs: lint
+
+    # Service containerit ovat apupalveluita (kuten tietokanta), jotka käynnistyvät jobin ajaksi
+    services:
+      # Palvelun nimi; vastaa docker-compose.yaml:n db-palvelua
+      postgres:
+        # Sama Postgres-image kuin docker-compose.yaml:ssä
+        image: postgres:18-alpine
+        # Ympäristömuuttujat, joilla Postgres-kontti alustetaan
+        env:
+          # Tietokannan käyttäjätunnus
+          POSTGRES_USER: postgres
+          # Salasana; tämä on vain CI:tä varten, ei tuotannon salasana
+          POSTGRES_PASSWORD: postgres
+          # Luodaan suoraan testikanta, koska CI:ssä ei tarvita kehityskantaa
+          POSTGRES_DB: lainaamo_test
+        # Avataan kontin portti 5432 virtuaalikoneen porttiin 5432 (host:container)
+        ports:
+          - 5432:5432
+        # Odotetaan, että tietokanta on valmis ennen kuin stepit alkavat
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Ympäristömuuttujat, jotka ovat käytössä kaikissa tämän jobin stepeissä
+    env:
+      # APITests/Integration/PostgresFixture.cs lukee testikannan osoitteen tästä muuttujasta.
+      # Kannan nimen pitää päättyä _test, muuten integraatiotestit kieltäytyvät ajamasta
+      TEST_DB_CONNECTION: Host=localhost;Port=5432;Database=lainaamo_test;Username=postgres;Password=postgres
+
+    # Testijobin stepit; name näkyy Actions-välilehden lokissa stepin otsikkona
+    steps:
+      # Haetaan repositorion koodi virtuaalikoneelle
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Asennetaan .NET SDK virtuaalikoneelle
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        # Annetaan asetukset setup-dotnet-actionille
+        with:
+          # Sama .NET-versio kuin lint-jobissa
+          dotnet-version: "10.0.x"
+
+      # Palautetaan NuGet-paketit sekä dotnet-tools.json-tiedostossa määritellyt
+      # työkalut (dotnet-ef, reportgenerator)
+      - name: Install Dependencies
+        # | tarkoittaa, että run-kohtaan voi kirjoittaa useita komentoja omille riveilleen
+        run: |
+          dotnet restore ${{ env.SOLUTION }}
+          dotnet tool restore
+
+      # Käännetään kerran; testistepit käyttävät tätä käännöstä (--no-build)
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION }} --no-restore
+
+      # Ajetaan yksikkötestit ja kerätään testikattavuus.
+      # Integraatiotestit on merkitty [Trait("Category", "Integration")], joten ne rajataan pois
+      - name: Run Unit Tests
+        run: >-
+          dotnet test APITests --no-build
+          --filter "Category!=Integration"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults/unit
+
+      # Ajetaan integraatiotestit Postgres-service containeria vasten.
+      # Testit ajavat migraatiot itse (sama kuin dotnet ef database update)
+      - name: Run Integration Tests
+        run: >-
+          dotnet test APITests --no-build
+          --filter "Category=Integration"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults/integration
+
+      # Yhdistetään molempien testiajojen kattavuus yhdeksi raportiksi.
+      # Tiivistelmä tulostetaan lokiin ja jobin Summary-sivulle, HTML-raportti tallennetaan artifactiksi
+      - name: Coverage Report
+        run: |
+          dotnet reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage_report -reporttypes:"Html;TextSummary;MarkdownSummaryGithub"
+          cat coverage_report/Summary.txt
+          cat coverage_report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      # HTML-raportin voi ladata workflow-ajon sivulta (Artifacts)
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage_report

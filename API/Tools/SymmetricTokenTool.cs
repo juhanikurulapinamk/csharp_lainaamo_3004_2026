@@ -26,8 +26,8 @@ namespace API.Tools
             if (tokenKey.Length < 64)
             {
                 throw new Exception("invalid token key, must be at least 64 characters in length");
-            }   
-            
+            }
+
             // SymmetricSecurityKey on tyyppi, jossa jwt:n luonnissa
             // ja jwtn tarkistuksessa käytetään samaa avainta (TokenKey)
             // string pitää muuttaa byte[] arrayksi

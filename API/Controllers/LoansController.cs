@@ -43,10 +43,10 @@ namespace API.Controllers
 
         // GET api/loans/mine
         [HttpGet("mine")]
-      
+
         public async Task<ActionResult<IEnumerable<LoanDto>>> GetMyLoans()
         {
-           var currentUser = HttpContext.Items["currentUser"] as AppUser;
+            var currentUser = HttpContext.Items["currentUser"] as AppUser;
 
             var loans = await _loanService.GetMyLoans(currentUser!.Id);
 
@@ -116,6 +116,6 @@ namespace API.Controllers
             }
         }
 
-        
+
     }
 }

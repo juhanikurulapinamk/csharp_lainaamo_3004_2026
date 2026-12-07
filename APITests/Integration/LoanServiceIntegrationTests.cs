@@ -268,7 +268,7 @@ namespace APITests.Integration
                 r => { Assert.Equal(_teppo.Id, r.AppUserId); Assert.Equal(2, r.QueuePosition); });
         }
 
-        
+
 
         [Fact]
         public async Task GetMyLoans_ReturnsOnlyOwnActiveLoansWithItem()
@@ -289,7 +289,7 @@ namespace APITests.Integration
             Assert.Equal("Canon EOS R50", loan.ItemCopy.Item!.Name);
         }
 
-        
+
 
         [Fact]
         public async Task Return_OnTime_SetsReturnedAtAndCreatesNoFine()

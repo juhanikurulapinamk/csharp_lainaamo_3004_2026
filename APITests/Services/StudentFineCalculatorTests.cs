@@ -67,7 +67,7 @@ namespace APITests.Services
             Assert.Equal(2000, fine);   // katto 20 €
         }
 
-        
+
         [Theory]
         // myöhässä olevat päivät, odotettu maksu sentteinä
         [InlineData(0, 0)]        // ajoissa

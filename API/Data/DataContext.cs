@@ -11,30 +11,30 @@ public class DataContext(DbContextOptions options) : DbContext(options)
     public DbSet<Category> Categories { get; set; }
     public DbSet<Item> Items { get; set; }
 
-    
+
     // DataContext.cs
     public DbSet<ItemCopy> ItemCopies { get; set; }
 
-    
+
     public DbSet<AppUser> Users { get; set; }
 
-    
+
     public DbSet<Tag> Tags { get; set; }
-    
-    
+
+
     // DataContext.cs
     public DbSet<Loan> Loans { get; set; }
 
-    
+
     // DataContext.cs
     public DbSet<Fine> Fines { get; set; }
 
-    
+
     // DataContext.cs
     public DbSet<Reservation> Reservations { get; set; }
 
-    
-// DataContext.cs
+
+    // DataContext.cs
     public DbSet<LogEntry> LogEntries { get; set; }
 
 
@@ -48,7 +48,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         //
         // Esimerkki: poista kommentti alta, niin LogEntries-taulu ei tule
         // seuraavaan migraatioon (dotnet ef migrations add ...)
-        
+
         //modelBuilder.Ignore<Item>();
         //modelBuilder.Ignore<ItemCopy>();
         //modelBuilder.Ignore<AppUser>();
@@ -57,8 +57,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         //modelBuilder.Ignore<Fine>();
         //modelBuilder.Ignore<Reservation>();
         //modelBuilder.Ignore<LogEntry>();
-        
-    
+
+
     }
 
 }

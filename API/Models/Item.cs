@@ -17,11 +17,11 @@ namespace API.Models
         // Sitä EI ole tietokannassa sarakkeena — se on olemassa
         // vain koodissa, jotta pääset kategoriaan käsiksi nimikkeen kautta.
         public Category? Category { get; set; }
-        
+
 
         public ICollection<ItemCopy> Copies { get; set; } = new List<ItemCopy>();
 
-        
+
         // Item.cs
         public ICollection<Tag> Tags { get; set; } = new List<Tag>();
     }
